@@ -1,7 +1,5 @@
 We need to define a data format for floWeaver that can represent flow data of many kinds. It should not be specific to a particular domain: it should fit as well with describing flows of steel through a steelworks as with the relationship between agricultural land grades and their output.
 
-## Existing Sankey diagram formats
-
 - e!Sankey
 - SankeyMatic
 - Circular Sankey
@@ -10,11 +8,10 @@ We need to define a data format for floWeaver that can represent flow data of ma
 - Unpublished "Captain Sankey" format
 - ...?
 
-### e!Sankey
 
-[e!Sankey](https://www.ifu.com/en/e-sankey/) is commercial software for drawing Sankey diagrams.
+## Existing Sankey diagram formats: without layout
 
-TODO: how does it structure saved data?
+These tools calculate the positions of nodes automatically, so their input data includes only the logical connections.
 
 ### SankeyMatic
 
@@ -39,28 +36,6 @@ B [4] C
 C [6] D
 C [6] E
 ```
-
-### Circular Sankey
-
-[Circular Sankey](http://www.visualisation.industrialecology.uni-freiburg.de/frmHome.aspx) is a web-based tool for creating Sankey diagrams. It reads data in a text-based format with a sheet for nodes and a sheet for links.
-
-Nodes:
-```
-[name] [color] [orientation] [width] [height] [x_position] [y_position]
-[A] [(0,191,255)] [270] [40.00] [35.31] [98] [242]
-[B] [(0,191,255)] [0] [40.00] [82.40] [320] [68]
-```
-
-Links:
-```
-[source] [value] [flow color] [ab] [target]
-[A]  [15]  [(0,191,255)] [ab] [B]
-```
-where
-- `a` is: 'C': Cubic Bezier ...
-- `b` is: 'n': no arrow, '1': arrow type 1, '2': arrow type 2, ... 
-
-The same columns can also be read from an Excel workbook with two sheets.
 
 ### d3-sankey format
 
@@ -91,8 +66,95 @@ The Sankey plugin assigns these properties:
 
 ### d3-sankey-diagram format
 
-[d3-sankey-diagram](https://github.com/ricklupton/d3-sankey-diagram) is another d3-based Sankey diagram plugin that is used by default within floWeaver. It adds some extra features over the original d3-sankey plugin that make its data model a bit more complicated.
+[d3-sankey-diagram](https://github.com/ricklupton/d3-sankey-diagram) is another d3-based Sankey diagram plugin that is used by default within floWeaver. It adds some extra features over the original d3-sankey plugin that make its data model a bit more complicated:
+- *Link types*: you can have multiple types of link between the same two nodes, so each link has a *type* property
+- *Node directions*: to handle loops, nodes have a *direction* property. Currently only "left" and "right" are handled, but in principle this could be extended to include other directions.
+- *Ports*: in simple Sankey diagrams, links enter the left side of nodes in one block, and leave the right side in one block. But sometimes you want more control, such as to group links by type (see [example](http://ricklupton.github.io/d3-sankey-diagram/)) or to [expand detail](http://www.ricklupton.name/ghg-map-2014/). This is done by optionally replacing the link *source* and *target* with (*source*, *sourcePort*) and (*target*, *targetPort*) pairs: all links entering/leaving the same port are grouped together.
 
+## Existing Sankey diagram formats: with positions
+
+The tools above focus on automatic layout of Sankey diagrams, so their formats do not include details of node coordinates etc. But once the diagram is first drawn you usually want to edit and tweak it, so it is also necessary to save Sankey diagram data with coordinates, curvatures, text placements etc.
+
+### e!Sankey
+
+[e!Sankey](https://www.ifu.com/en/e-sankey/) is commercial software for drawing Sankey diagrams.
+
+TODO: how does it structure saved data?
+
+### Circular Sankey
+
+[Circular Sankey](http://www.visualisation.industrialecology.uni-freiburg.de/frmHome.aspx) is a web-based tool for creating Sankey diagrams. It reads data in a text-based format with a sheet for nodes and a sheet for links.
+
+Nodes:
+```
+[name] [color] [orientation] [width] [height] [x_position] [y_position]
+[A] [(0,191,255)] [270] [40.00] [35.31] [98] [242]
+[B] [(0,191,255)] [0] [40.00] [82.40] [320] [68]
+```
+
+Links:
+```
+[source] [value] [flow color] [ab] [target]
+[A]  [15]  [(0,191,255)] [ab] [B]
+```
+where
+- `a` is: 'C': Cubic Bezier ...
+- `b` is: 'n': no arrow, '1': arrow type 1, '2': arrow type 2, ... 
+
+The same columns can also be read from an Excel workbook with two sheets.
+
+### Draft "Captain Sankey" format
+
+This is a JSON based format. For example, a node:
+
+```json
+    {
+      "id": "A",
+      "metadata": {},
+      "geometry": {
+        "x": 599.25,
+        "y": 122.31878372426897,
+        "w": 0,
+        "h": 50
+      },
+      "title": {
+        "label": "Use",
+        "vanchor": "top",
+        "hanchor": "left"
+      },
+      "style": {
+        "hidden": false,
+        "direction": "r"
+      }
+    }
+```
+and a link:
+```json
+    {
+      "source": "A",
+      "target": "B",
+      "type": "Scrap",
+      "data": {
+        "value": 375
+      },
+      "head": {
+        "x": 0,
+        "y": 13.125,
+        "t": 18.75,
+        "r": 20
+      },
+      "tail": {
+        "x": 0,
+        "y": 9.375,
+        "t": 18.75,
+        "r": 20
+      },
+      "style": {
+        "color": "#7BC"
+      }
+    },
+```
+The geometry in `geometry`, `head` and `tail` are optional before the diagram has been laid out.
 
 ## Existing flow data formats
 
