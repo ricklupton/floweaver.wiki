@@ -158,5 +158,106 @@ The geometry in `geometry`, `head` and `tail` are optional before the diagram ha
 
 ## Existing flow data formats
 
-- STAN
+These tools focus on modelling rather than visualisation (although they can also draw Sankey diagrams).
+
+### STAN
+
+[STAN](http://www.stan2web.net/) is a tool for Material Flow Analysis. It stores its data in a compressed XML-based format. It includes other data such as units and material types, but the relevant parts are the Process and Flow objects.
+
+A Process has explicit ProcessInputs and ProcessOutputs:
+```xml
+  <Process>
+    <ProcessID>4</ProcessID>
+    <MfaSystemID>1</MfaSystemID>
+    <MainProcessID>1</MainProcessID>
+    <Position>3</Position>
+    <WithStock>false</WithStock>
+    <ApplyAllTKs>false</ApplyAllTKs>
+    <ProcessType>2</ProcessType>
+    <CalcBalance>true</CalcBalance>
+    <MatchCode>Ki</MatchCode>
+    <Name>Kiln</Name>
+  </Process>
+  <ProcessInput>
+    <ProcessInputID>5</ProcessInputID>
+    <ProcessID>4</ProcessID>
+    <Position>1</Position>
+  </ProcessInput>
+  <ProcessOutput>
+    <ProcessOutputID>4</ProcessOutputID>
+    <ProcessID>4</ProcessID>
+    <Position>1</Position>
+  </ProcessOutput>
+  <ProcessOutput>
+    <ProcessOutputID>5</ProcessOutputID>
+    <ProcessID>4</ProcessID>
+    <Position>2</Position>
+  </ProcessOutput>
+  <ProcessOutput>
+    <ProcessOutputID>8</ProcessOutputID>
+    <ProcessID>4</ProcessID>
+    <Position>3</Position>
+  </ProcessOutput>
+```
+
+The Flow links a ProcessInput and a ProcessOutput, rather than directly linking Processes:
+```xml
+  <Flow>
+    <FlowID>8</FlowID>
+    <ProcessInputID>9</ProcessInputID>
+    <ProcessOutputID>8</ProcessOutputID>
+    <Position>8</Position>
+    <MatchCode>F8</MatchCode>
+    <Name>Clinker</Name>
+    <NullValueText>?</NullValueText>
+  </Flow>
+```
+This is similar to the idea of "ports" discussed above.
+
+The actual Flow and Stock values are stored separately:
+```xml
+  <FlowValue>
+    <FlowValueID>8</FlowValueID>
+    <FlowID>8</FlowID>
+    <FlowLayerID>1</FlowLayerID>
+    <PeriodID>1</PeriodID>
+    <MFNumUnitID>19</MFNumUnitID>
+    <MFDenomUnitID>16</MFDenomUnitID>
+    <MFUNumUnitID>19</MFUNumUnitID>
+    <MFUDenomUnitID>16</MFUDenomUnitID>
+    <MFInput>7197</MFInput>
+    <MFUncertInput>647.73</MFUncertInput>
+    <MFCalc>7479.19503893667</MFCalc>
+    <MFUncertCalc>548.41918967126992</MFUncertCalc>
+  </FlowValue>
+
+  <Stock>
+    <StockID>2</StockID>
+    <ProcessID>4</ProcessID>
+    <FlowLayerID>1</FlowLayerID>
+    <PeriodID>1</PeriodID>
+  </Stock>
+```
+
+It appears to separately store Shapes for each Process and Flow:
+```xml
+  <Shape>
+    <ShapeID>12</ShapeID>
+    <DiagramID>0</DiagramID>
+    <ShapeGuid>0fc4ae76-df48-4fda-8891-162ced2cfc43</ShapeGuid>
+    <ShapeType>1</ShapeType>
+    <IsDeleted>false</IsDeleted>
+    <ProcessID>4</ProcessID>
+  </Shape>
+
+  <Shape>
+    <ShapeID>30</ShapeID>
+    <DiagramID>0</DiagramID>
+    <ShapeGuid>4ec19052-b95e-4903-a2d6-9b269dd2c5f3</ShapeGuid>
+    <ShapeType>6</ShapeType>
+    <IsDeleted>false</IsDeleted>
+    <FlowID>8</FlowID>
+  </Shape>
+```
+
 - ...?
